@@ -1,43 +1,53 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/todo.dart';
+import '../screens/edit_todo_screen.dart';
+import '../state/todo_scope.dart';
 
-/// Рядок списку: чекбокс, назва, опис. Свайп у будь-який бік видаляє.
+/// Рядок списку. Дії бере прямо з TodoScope, тому колбеки через батьків не передаються.
 class TodoTile extends StatelessWidget {
-  const TodoTile({
-    super.key,
-    required this.todo,
-    required this.onToggle,
-    required this.onDismissed,
-    required this.onTap,
-  });
+  const TodoTile({super.key, required this.todo});
 
   final Todo todo;
-  final VoidCallback onToggle;
-  final VoidCallback onDismissed;
-  final VoidCallback onTap;
+
+  void _onDismissed(BuildContext context) {
+    final model = TodoScope.of(context, listen: false);
+    final index = model.remove(todo.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('«${todo.title}» видалено'),
+        action: SnackBarAction(
+          label: 'Скасувати',
+          onPressed: () => model.restore(todo, index),
+        ),
+      ));
+  }
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: TodoTile#${todo.id}');
     final scheme = Theme.of(context).colorScheme;
+    Widget swipeBackground(Alignment alignment) => Container(
+          color: scheme.errorContainer,
+          alignment: alignment,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
+        );
+
     return Dismissible(
       key: ValueKey('todo-${todo.id}'),
-      onDismissed: (_) => onDismissed(),
-      background: Container(
-        color: scheme.errorContainer,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 20),
-        child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
-      ),
-      secondaryBackground: Container(
-        color: scheme.errorContainer,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
-      ),
+      onDismissed: (_) => _onDismissed(context),
+      background: swipeBackground(Alignment.centerLeft),
+      secondaryBackground: swipeBackground(Alignment.centerRight),
       child: ListTile(
-        onTap: onTap,
-        leading: Checkbox(value: todo.done, onChanged: (_) => onToggle()),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => EditTodoScreen(todoId: todo.id),
+        )),
+        leading: Checkbox(
+          value: todo.done,
+          onChanged: (_) => TodoScope.of(context, listen: false).toggle(todo.id),
+        ),
         title: Text(
           todo.title,
           style: todo.done

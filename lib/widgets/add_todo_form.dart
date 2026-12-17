@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../state/todo_scope.dart';
+
 /// Поле для нової справи. Текст і помилка - ефемерний стан, тому живуть тут, у setState.
 class AddTodoForm extends StatefulWidget {
-  const AddTodoForm({super.key, required this.onAdd});
-
-  final void Function(String title, String description) onAdd;
+  const AddTodoForm({super.key});
 
   @override
   State<AddTodoForm> createState() => _AddTodoFormState();
@@ -28,7 +28,7 @@ class _AddTodoFormState extends State<AddTodoForm> {
       setState(() => _error = 'Напишіть, що треба зробити');
       return;
     }
-    widget.onAdd(title, _description.text.trim());
+    TodoScope.of(context, listen: false).add(title, _description.text.trim());
     _title.clear();
     _description.clear();
     setState(() => _error = null);
@@ -36,6 +36,7 @@ class _AddTodoFormState extends State<AddTodoForm> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: AddTodoForm');
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Column(

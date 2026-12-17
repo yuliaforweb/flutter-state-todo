@@ -1,21 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/todo.dart';
+import '../state/todo_scope.dart';
 
 class EditTodoScreen extends StatefulWidget {
-  const EditTodoScreen({super.key, required this.todo, required this.onSave});
+  const EditTodoScreen({super.key, required this.todoId});
 
-  final Todo todo;
-  final void Function(Todo todo) onSave;
+  final int todoId;
 
   @override
   State<EditTodoScreen> createState() => _EditTodoScreenState();
 }
 
 class _EditTodoScreenState extends State<EditTodoScreen> {
-  late final _title = TextEditingController(text: widget.todo.title);
-  late final _description = TextEditingController(text: widget.todo.description);
+  late final TextEditingController _title;
+  late final TextEditingController _description;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // читаємо один раз для початкових значень, слідкувати за моделлю тут не треба
+    final todo = TodoScope.of(context, listen: false).byId(widget.todoId);
+    _title = TextEditingController(text: todo?.title ?? '');
+    _description = TextEditingController(text: todo?.description ?? '');
+  }
 
   @override
   void dispose() {
@@ -30,12 +38,17 @@ class _EditTodoScreenState extends State<EditTodoScreen> {
       setState(() => _error = 'Назва не може бути порожньою');
       return;
     }
-    widget.onSave(widget.todo.copyWith(title: title, description: _description.text.trim()));
+    final model = TodoScope.of(context, listen: false);
+    final todo = model.byId(widget.todoId);
+    if (todo != null) {
+      model.update(todo.copyWith(title: title, description: _description.text.trim()));
+    }
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('build: EditTodoScreen');
     return Scaffold(
       appBar: AppBar(title: const Text('Редагування')),
       body: Padding(
