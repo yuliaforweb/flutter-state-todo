@@ -88,7 +88,7 @@ flutter test
 
 `flutter analyze` без зауважень, `flutter test` - 16 тестів, усі проходять.
 
-На моїй версії Flutter `package:flutter/material.dart` позначений застарілим, і analyze лаявся на кожен імпорт. Тому імпортую з `material_ui` (це пакет з екосистеми Flutter, а не стан-менеджмент; `provider`, `flutter_bloc`, `riverpod`, `get` не підключені).
+Залежностей, крім самого Flutter SDK, у `pubspec.yaml` немає. На моїй версії Flutter `package:flutter/material.dart` позначений застарілим, тому спершу я брала `material_ui`, але умова каже «лише Flutter SDK», тож повернулась до SDK-імпорту. Моделі й стан (`todo.dart`, `todo_model.dart`, `todo_scope.dart`) імпортують лише `flutter/widgets.dart`, а в файлах з Material-віджетами на початку стоїть `// ignore_for_file: deprecated_member_use`, щоб `flutter analyze` лишився чистим.
 
 ## Труднощі
 
