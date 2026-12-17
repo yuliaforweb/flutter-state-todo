@@ -106,3 +106,7 @@ flutter test
 - [Дві справи позначено виконаними](docs/screenshots/04-done.png)
 - [Фільтр «Активні»](docs/screenshots/05-filter-active.png)
 - [Фільтр «Виконані»](docs/screenshots/06-filter-done.png)
+
+## Декларація використання ШІ
+
+Під час роботи користувалася ШІ (Claude): для налагодження коду і як довідником.
